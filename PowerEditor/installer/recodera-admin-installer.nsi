@@ -17,7 +17,7 @@ RequestExecutionLevel admin
 !endif
 
 !define APP_NAME "Notepad++"
-!define VERSION_STR "v2026.11.22.02"
+!define VERSION_STR "v2026.12.25.03"
 !define UNINST_REG_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
 !define APP_PATHS_KEY "Software\Microsoft\Windows\CurrentVersion\App Paths\notepad++.exe"
 
@@ -37,12 +37,12 @@ OutFile "${OUT_FILE}"
 InstallDir "${DEFAULT_DIR}"
 InstallDirRegKey HKLM "Software\${APP_NAME}" ""
 
-VIProductVersion "2026.11.22.2"
+VIProductVersion "2026.12.25.3"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "CompanyName" "ReCodera-AI"
 VIAddVersionKey "LegalCopyright" "Copyleft 1998-2026 by Don HO, ReCodera-AI"
 VIAddVersionKey "FileDescription" "${APP_NAME} Installer (${ARCH_DISPLAY})"
-VIAddVersionKey "FileVersion" "2026.11.22.2"
+VIAddVersionKey "FileVersion" "2026.12.25.3"
 VIAddVersionKey "ProductVersion" "${VERSION_STR}"
 
 ; MUI Settings
@@ -148,7 +148,7 @@ Section "Install"
   WriteRegStr HKLM "${APP_PATHS_KEY}" "Path" "$INSTDIR"
 
   WriteRegStr HKLM "${UNINST_REG_KEY}" "DisplayName" "Notepad++ (${ARCH_DISPLAY})"
-  WriteRegStr HKLM "${UNINST_REG_KEY}" "DisplayVersion" "2026.11.22.02"
+  WriteRegStr HKLM "${UNINST_REG_KEY}" "DisplayVersion" "2026.12.25.03"
   WriteRegStr HKLM "${UNINST_REG_KEY}" "Publisher" "ReCodera-AI"
   WriteRegStr HKLM "${UNINST_REG_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "${UNINST_REG_KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'

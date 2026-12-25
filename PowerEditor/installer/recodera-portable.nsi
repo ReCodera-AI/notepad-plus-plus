@@ -4,11 +4,11 @@ SilentInstall silent
 AutoCloseWindow true
 SetCompressor /SOLID lzma
 !include FileFunc.nsh
-!define Version "2026.12.25.02"
+!define Version "2026.12.25.03"
 Name "Notepad++ v${Version}"
 OutFile "..\..\..\Notepad++ v${Version}.exe"
 Icon "..\src\icons\npp.ico"
-VIProductVersion "2026.12.25.2"
+VIProductVersion "2026.12.25.3"
 VIAddVersionKey "ProductName" "Notepad++"
 VIAddVersionKey "ProductVersion" "${Version}"
 VIAddVersionKey "FileDescription" "ReCodera-AI Notepad++ Developer Studio Portable x64"
@@ -16,7 +16,8 @@ VIAddVersionKey "FileVersion" "${Version}"
 VIAddVersionKey "LegalCopyright" "Notepad++ contributors"
 
 Section
-  StrCpy $1 $OUTDIR
+  ; Preserve relative document paths and release the last extraction directory.
+  GetFullPathName $1 "."
   InitPluginsDir
   SetOutPath "$PLUGINSDIR"
   File "..\bin64\notepad++.exe"
