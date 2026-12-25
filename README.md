@@ -7,8 +7,8 @@
 # Notepad++ ReCodera-AI Community Edition
 ### Bidirectional Text And Right-To-Left Editing Improvements
 
-[![Release v2026.11.22.02](docs/assets/badges/release.svg)](https://github.com/ReCodera-AI/notepad-plus-plus/releases/tag/v2026.11.22.02)
-[![Independent version identifier R-E-I](docs/assets/badges/version.svg)](docs/releases/v2026.11.22.02.md)
+[![Release v2026.12.25.03](docs/assets/badges/release.svg)](https://github.com/ReCodera-AI/notepad-plus-plus/releases/tag/v2026.12.25.03)
+[![Independent version identifier R-E-I](docs/assets/badges/version.svg)](docs/releases/v2026.12.25.03.md)
 [![12 build checks passed](docs/assets/badges/build.svg)](https://github.com/ReCodera-AI/notepad-plus-plus/actions)
 [![Windows, Linux, and macOS compatibility](docs/assets/badges/platform.svg)](https://github.com/ReCodera-AI/notepad-plus-plus/releases)
 [![English](docs/assets/badges/language.svg)](README.md)
@@ -29,9 +29,9 @@
 
 ## Downloads And Platforms
 
-Windows application EXEs are available for x64 (AMD64), x86 (Win32), ARM64, x64 GCC, x86 GCC, and x64 Clang, with portable ZIP archives for MSVC x64, x86, and ARM64. Linux and macOS archives are compatibility packages that run the Windows x64 build through Wine or CrossOver; they are not native builds. Windows installers are available for x64, x86, and ARM64. Download packages from the [GitHub Releases page](https://github.com/ReCodera-AI/notepad-plus-plus/releases).
+Windows installers and standalone editor binaries are available for x64, x86 (32-bit) and ARM64. Choose a single-file portable executable for x64 or x86, or extract the portable ZIP for ARM64. [Download the Windows packages](https://github.com/ReCodera-AI/notepad-plus-plus/releases/tag/v2026.12.25.03).
 
-The Windows application and file properties display the same independent release identifier as the tag. The Notepad++ plug-in API version remains at its upstream-compatible value. See the [release notes](docs/releases/v2026.11.22.02.md), [build instructions](BUILD.md), and the [Help & FAQ Portal](docs/faq/README.md).
+The Windows application and file properties display the same independent release identifier as the tag. The Notepad++ plug-in API version remains at its upstream-compatible value. See the [release notes](docs/releases/v2026.12.25.03.md), [build instructions](BUILD.md), and the [Help & FAQ Portal](docs/faq/README.md).
 
 ## Help, FAQ & Troubleshooting
 
