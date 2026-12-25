@@ -1530,6 +1530,11 @@ bool NppParameters::load()
 		::CopyFile(srcStylersPath.c_str(), _stylerPath.c_str(), TRUE);
 	}
 
+	if (_nppGUI._themeName.empty() && _nppGUI._darkmode._isEnabled)
+	{
+		_nppGUI._themeName = _nppPath;
+		pathAppend(_nppGUI._themeName, L"themes\\DarkModeDefault.xml");
+	}
 	if (_nppGUI._themeName.empty() || (!doesFileExist(_nppGUI._themeName.c_str())))
 		_nppGUI._themeName.assign(_stylerPath);
 

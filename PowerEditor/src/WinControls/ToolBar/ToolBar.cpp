@@ -570,7 +570,7 @@ void ToolBar::reset(bool create)
 	{	//if the toolbar has been recreated, readd the buttons
 		_nbCurrentButtons = _nbTotalButtons;
 		WORD btnSize = static_cast<WORD>(_dpiManager.scale((_state == TB_LARGE || _state == TB_LARGE2) ? 32 : 16));
-		::SendMessage(_hSelf, TB_SETBUTTONSIZE , 0, MAKELONG(btnSize, btnSize));
+		::SendMessage(_hSelf, TB_SETBUTTONSIZE , 0, MAKELONG(btnSize + _dpiManager.scale(18), btnSize + _dpiManager.scale(16)));
 		::SendMessage(_hSelf, TB_ADDBUTTONS, _nbTotalButtons, reinterpret_cast<LPARAM>(_pTBB.get()));
 	}
 	::SendMessage(_hSelf, TB_AUTOSIZE, 0, 0);

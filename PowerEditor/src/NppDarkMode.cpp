@@ -1,4 +1,4 @@
-﻿// This file is part of Notepad++ project
+// This file is part of Notepad++ project
 // Copyright (C)2021 adzm / Adam D. Walling
 
 // This program is free software: you can redistribute it and/or modify
@@ -212,16 +212,16 @@ namespace NppDarkMode
 
 	// black (default)
 	static constexpr Colors darkColors{
-		HEXRGB(0x202020),   // background
-		HEXRGB(0x383838),   // softerBackground
-		HEXRGB(0x454545),   // hotBackground
-		HEXRGB(0x202020),   // pureBackground
+		HEXRGB(0x202229),   // background
+		HEXRGB(0x292C34),   // softerBackground
+		HEXRGB(0x36435B),   // hotBackground
+		HEXRGB(0x22252C),   // pureBackground
 		HEXRGB(0xB00000),   // errorBackground
-		HEXRGB(0xE0E0E0),   // textColor
+		HEXRGB(0xE1E5EF),   // textColor
 		HEXRGB(0xC0C0C0),   // darkerTextColor
 		HEXRGB(0x808080),   // disabledTextColor
 		HEXRGB(0xFFFF00),   // linkTextColor
-		HEXRGB(0x646464),   // edgeColor
+		HEXRGB(0x404552),   // edgeColor
 		HEXRGB(0x9B9B9B),   // hotEdgeColor
 		HEXRGB(0x484848)    // disabledEdgeColor
 	};

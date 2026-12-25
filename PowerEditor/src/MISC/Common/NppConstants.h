@@ -366,8 +366,8 @@ inline constexpr int max_char = 1024 * 30;
 // TabBar
 
 inline constexpr int g_TabIconSize = 16;
-inline constexpr int g_TabHeight = 22;
-inline constexpr int g_TabHeightLarge = 25;
+inline constexpr int g_TabHeight = 32;
+inline constexpr int g_TabHeightLarge = 38;
 inline constexpr int g_TabWidth = 45;
 inline constexpr int g_TabWidthButton = 60;
 inline constexpr int g_TabCloseBtnSize = 11;

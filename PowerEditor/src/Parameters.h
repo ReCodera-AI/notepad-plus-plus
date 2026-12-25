@@ -687,14 +687,14 @@ struct AdvOptDefaults final
 struct AdvancedOptions final
 {
 	AdvOptDefaults _darkDefaults{ L"DarkModeDefault.xml", { toolBarStatusType::TB_SMALL, FluentColor::defaultColor, 0, false }, 2, false };
-	AdvOptDefaults _lightDefaults{ L"", { toolBarStatusType::TB_STANDARD, FluentColor::defaultColor, 0, false }, 0, true };
+	AdvOptDefaults _lightDefaults{ L"", { toolBarStatusType::TB_SMALL, FluentColor::defaultColor, 0, false }, 0, true };
 
 	bool _enableWindowsMode = false;
 };
 
 struct DarkModeConf final
 {
-	bool _isEnabled = false;
+	bool _isEnabled = true;
 	bool _isEnabledPlugin = true;
 	NppDarkMode::ColorTone _colorTone = NppDarkMode::ColorTone::blackTone;
 	NppDarkMode::Colors _customColors = NppDarkMode::getDarkModeDefaultColors();
