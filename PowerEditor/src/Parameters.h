@@ -694,7 +694,7 @@ struct AdvancedOptions final
 
 struct DarkModeConf final
 {
-	bool _isEnabled = true;
+	bool _isEnabled = false;
 	bool _isEnabledPlugin = true;
 	NppDarkMode::ColorTone _colorTone = NppDarkMode::ColorTone::blackTone;
 	NppDarkMode::Colors _customColors = NppDarkMode::getDarkModeDefaultColors();
