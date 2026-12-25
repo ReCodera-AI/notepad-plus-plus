@@ -51,6 +51,7 @@
 #include "Notepad_plus_msgs.h"
 #include "NppConstants.h"
 #include "NppDarkMode.h"
+#include "StudioCaption.h"
 #include "Parameters.h"
 #include "PluginInterface.h"
 #include "Processus.h"
@@ -282,6 +283,7 @@ LRESULT Notepad_plus_Window::runProc(HWND hwnd, UINT message, WPARAM wParam, LPA
 					::SetWindowPos(hwnd, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
 				}
 
+				Studio::attach(hwnd);
 				SetOSAppRestart();
 
 				addClipboardListener();
@@ -297,7 +299,10 @@ LRESULT Notepad_plus_Window::runProc(HWND hwnd, UINT message, WPARAM wParam, LPA
 		}
 		default:
 		{
-			return _notepad_plus_plus_core.process(hwnd, message, wParam, lParam);
+			const LRESULT result = _notepad_plus_plus_core.process(hwnd, message, wParam, lParam);
+			if (message == WM_WINDOWPOSCHANGED || message == WM_DPICHANGED)
+				Studio::position(hwnd);
+			return result;
 		}
 	}
 }
@@ -395,6 +400,7 @@ LRESULT Notepad_plus::process(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
 		case NPPM_INTERNAL_REFRESHDARKMODE:
 		{
 			refreshDarkMode(static_cast<bool>(wParam));
+			Studio::tint(hwnd);
 			// Notify plugins that Dark Mode changed
 			SCNotification scnN{};
 			scnN.nmhdr.code = NPPN_DARKMODECHANGED;
@@ -3163,6 +3169,30 @@ LRESULT Notepad_plus::process(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
 		}
 
 		case WM_SYSCOMMAND:
+			if (wParam == Studio::palette)
+			{
+				Studio::choose(hwnd);
+				return 0;
+			}
+			if (wParam == Studio::toggle)
+			{
+				const bool dark = !NppDarkMode::isEnabled();
+				NppDarkMode::setWindowsMode(false);
+				auto& config = nppParam.getNppGUI()._darkmode;
+				config._advOptions._enableWindowsMode = false;
+				config._isEnabled = dark;
+				if (_preference.isCreated())
+				{
+					HWND page = _preference._darkModeSubDlg.getHSelf();
+					::SendDlgItemMessage(page, IDC_RADIO_DARKMODE_FOLLOWWINDOWS, BM_SETCHECK, BST_UNCHECKED, 0);
+					::SendDlgItemMessage(page, IDC_RADIO_DARKMODE_DARKMODE, BM_SETCHECK, dark ? BST_CHECKED : BST_UNCHECKED, 0);
+					::SendDlgItemMessage(page, IDC_RADIO_DARKMODE_LIGHTMODE, BM_SETCHECK, dark ? BST_UNCHECKED : BST_CHECKED, 0);
+					::SendMessage(page, WM_COMMAND, dark ? IDC_RADIO_DARKMODE_DARKMODE : IDC_RADIO_DARKMODE_LIGHTMODE, 0);
+				}
+				else
+					NppDarkMode::refreshDarkMode(hwnd, false);
+				return 0;
+			}
 		{
 			const NppGUI & nppgui = nppParam.getNppGUI();
 			auto toTray = nppgui._isMinimizedToTray;

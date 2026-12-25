@@ -32,6 +32,7 @@
 #include "DoubleBuffer/DoubleBuffer.h"
 #include "NppConstants.h"
 #include "NppDarkMode.h"
+#include "../../StudioCaption.h"
 #include "Parameters.h"
 #include "Window.h"
 #include "colors.h"
@@ -45,7 +46,7 @@
 #define	IDC_DRAG_OUT_TAB 1407
 
 COLORREF TabBarPlus::_activeTextColour = ::GetSysColor(COLOR_BTNTEXT);
-COLORREF TabBarPlus::_activeTopBarFocusedColour = RGB(250, 170, 60);
+COLORREF TabBarPlus::_activeTopBarFocusedColour = Studio::blue;
 COLORREF TabBarPlus::_activeTopBarUnfocusedColour = RGB(250, 210, 150);
 COLORREF TabBarPlus::_inactiveTextColour = grey;
 COLORREF TabBarPlus::_inactiveBgColour = RGB(192, 192, 192);
@@ -1601,7 +1602,7 @@ void TabBarPlus::drawItem(DRAWITEMSTRUCT* pDrawItemStruct, bool isDarkMode)
 			}
 
 			const bool isFocused = ::SendMessage(_hParent, NPPM_INTERNAL_ISFOCUSEDTAB, 0, reinterpret_cast<LPARAM>(_hSelf));
-			COLORREF topBarColour = isFocused ? _activeTopBarFocusedColour : _activeTopBarUnfocusedColour; // #FAAA3C, #FAD296
+			COLORREF topBarColour = isFocused ? (Studio::customAccent ? Studio::accent : _activeTopBarFocusedColour) : _activeTopBarUnfocusedColour;
 
 			if (individualColourId != -1)
 			{
