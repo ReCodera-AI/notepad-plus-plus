@@ -176,4 +176,3 @@ namespace Studio
 		position(owner);
 	}
 }
-
