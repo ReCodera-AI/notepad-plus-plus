@@ -5,13 +5,26 @@ AutoCloseWindow true
 SetCompressor /SOLID lzma
 !include FileFunc.nsh
 !define Version "2026.12.25.03"
+!ifndef ARCH
+  !define ARCH "x64"
+!endif
+!if "${ARCH}" == "x86"
+  !define BIN_DIR "..\bin"
+!else if "${ARCH}" == "x64"
+  !define BIN_DIR "..\bin64"
+!else
+  !error "Portable launcher supports x64 or x86"
+!endif
+!ifndef OUT_FILE
+  !define OUT_FILE "..\..\..\Notepad++_v${Version}_Portable_${ARCH}.exe"
+!endif
 Name "Notepad++ v${Version}"
-OutFile "..\..\..\Notepad++ v${Version}.exe"
+OutFile "${OUT_FILE}"
 Icon "..\src\icons\npp.ico"
 VIProductVersion "2026.12.25.3"
 VIAddVersionKey "ProductName" "Notepad++"
 VIAddVersionKey "ProductVersion" "${Version}"
-VIAddVersionKey "FileDescription" "ReCodera-AI Notepad++ Developer Studio Portable x64"
+VIAddVersionKey "FileDescription" "ReCodera-AI Notepad++ Developer Studio Portable ${ARCH}"
 VIAddVersionKey "FileVersion" "${Version}"
 VIAddVersionKey "LegalCopyright" "Notepad++ contributors"
 
@@ -20,7 +33,7 @@ Section
   GetFullPathName $1 "."
   InitPluginsDir
   SetOutPath "$PLUGINSDIR"
-  File "..\bin64\notepad++.exe"
+  File "${BIN_DIR}\notepad++.exe"
   File "..\src\langs.model.xml"
   File "..\src\stylers.model.xml"
   File "..\src\tabContextMenu_example.xml"
