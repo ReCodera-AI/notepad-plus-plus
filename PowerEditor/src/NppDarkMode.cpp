@@ -4146,6 +4146,79 @@ namespace NppDarkMode
 		::ReleaseDC(hWnd, hdc);
 	}
 
+	// Keep the original labels for accessibility, shortcuts and menu customization.
+	static bool drawStudioCommand(const UAHDRAWMENUITEM& item)
+	{
+		wchar_t text[8]{};
+		::GetMenuStringW(item.um.hmenu, static_cast<UINT>(item.umi.iPosition), text, 8, MF_BYPOSITION);
+		const bool help = !wcscmp(text, L"&?") || !wcscmp(text, L"?");
+		const bool add = !wcscmp(text, L"＋");
+		const bool list = !wcscmp(text, L"▼");
+		const bool close = !wcscmp(text, L"✕");
+		if ((!help && !add && !list && !close) || IsHighContrast()) return false;
+
+		const bool dark = NppDarkMode::isEnabled();
+		const bool hot = (item.dis.itemState & (ODS_SELECTED | ODS_HOTLIGHT)) != 0;
+		const RECT& r = item.dis.rcItem;
+		const int w = r.right - r.left, h = r.bottom - r.top;
+		if (w < 8 || h < 8) return false;
+		HDC dc = item.um.hdc;
+		const int saved = ::SaveDC(dc);
+		if (!saved) return false;
+		::IntersectClipRect(dc, r.left, r.top, r.right, r.bottom);
+		const COLORREF base = dark ? getDlgBackgroundColor() : ::GetSysColor(COLOR_WINDOW);
+		const COLORREF ink = (item.dis.itemState & (ODS_DISABLED | ODS_GRAYED)) ? ::GetSysColor(COLOR_GRAYTEXT) :
+			close ? (dark ? RGB(255,146,157) : RGB(177,49,67)) :
+			help ? (dark ? RGB(124,187,255) : RGB(30,95,183)) :
+			add ? (dark ? RGB(104,220,186) : RGB(0,112,88)) : (dark ? RGB(193,208,232) : RGB(53,73,102));
+		::SetDCBrushColor(dc, base);
+		::FillRect(dc, &r, static_cast<HBRUSH>(::GetStockObject(DC_BRUSH)));
+		::SelectObject(dc, ::GetStockObject(NULL_PEN));
+		::SelectObject(dc, ::GetStockObject(DC_BRUSH));
+		if (hot)
+		{
+			::SetDCBrushColor(dc, close ? (dark ? RGB(93,45,58) : RGB(255,225,230)) :
+				(dark ? getHotBackgroundColor() : RGB(221,235,253)));
+			::RoundRect(dc,r.left+1,r.top+1,r.right,r.bottom,8,8);
+		}
+		const int x = r.left + w/2, y = r.top + h/2;
+		const int s = (std::min)(w, h) / 4;
+		const HPEN pen = ::CreatePen(PS_SOLID, (std::max)(2, h / 12), ink);
+		if (!pen) { ::RestoreDC(dc, saved); return false; }
+		::SelectObject(dc, pen);
+		::SelectObject(dc, ::GetStockObject(NULL_BRUSH));
+		const auto line = [dc](int a,int b,int c,int d) {
+			::MoveToEx(dc,a,b,nullptr);
+			::LineTo(dc,c,d);
+		};
+		if (help)
+		{
+			const int radius = (std::min)(w,h) * 7 / 20;
+			::Ellipse(dc,x-radius,y-radius,x+radius+1,y+radius+1);
+			line(x,y-radius/2,x,y+1);
+			line(x,y+radius/2,x,y+radius/2+1);
+		}
+		else if (add)
+		{
+			line(x-s,y,x+s+1,y);
+			line(x,y-s,x,y+s+1);
+		}
+		else if (list)
+		{
+			line(x-s,y-s/2,x,y+s/2);
+			line(x,y+s/2,x+s+1,y-s/2-1);
+		}
+		else
+		{
+			const int q = s*4/5;
+			line(x-q,y-q,x+q+1,y+q+1);
+			line(x-q,y+q,x+q+1,y-q-1);
+		}
+		::RestoreDC(dc,saved);
+		::DeleteObject(pen);
+		return true;
+	}
+
 	static LRESULT CALLBACK WindowMenuBarSubclass(
 		HWND hWnd,
 		UINT uMsg,
@@ -4155,6 +4228,9 @@ namespace NppDarkMode
 		DWORD_PTR dwRefData
 	)
 	{
+		if (uMsg == WM_UAHDRAWMENUITEM && lParam && drawStudioCommand(*reinterpret_cast<UAHDRAWMENUITEM*>(lParam)))
+			return 0;
+
 		auto* pMenuThemeData = reinterpret_cast<ThemeData*>(dwRefData);
 
 		if (uMsg != WM_NCDESTROY && (!NppDarkMode::isEnabled() || !pMenuThemeData->ensureTheme(hWnd)))
