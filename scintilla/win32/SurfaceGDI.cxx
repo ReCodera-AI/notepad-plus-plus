@@ -17,6 +17,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <compare>
 #include <string_view>
 #include <vector>
 #include <map>

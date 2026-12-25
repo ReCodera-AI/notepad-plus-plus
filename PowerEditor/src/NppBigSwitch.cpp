@@ -93,7 +93,7 @@ struct SortTaskListPred final
 		_views[SUB_VIEW] = &s;
 	}
 
-	bool operator()(const TaskLstFnStatus &l, const TaskLstFnStatus &r) const {
+	bool operator()(const OpenedDocInfo &l, const OpenedDocInfo &r) const {
 		BufferID lID = _views[l._iView]->getBufferByIndex(l._docIndex);
 		BufferID rID = _views[r._iView]->getBufferByIndex(r._docIndex);
 		Buffer * bufL = MainFileManager.getBufferByID(lID);
@@ -476,6 +476,7 @@ LRESULT Notepad_plus::process(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
 		{
 			checkMenuItem(IDM_LANG_USER_DLG, false);
 			_toolBar.setCheck(IDM_LANG_USER_DLG, false);
+			::SendMessage(hwnd, NPPM_INTERNAL_SAVESETTINGS, SAVESETTINGS_UDL, 0);
 			return TRUE;
 		}
 
@@ -843,6 +844,17 @@ LRESULT Notepad_plus::process(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
 
 			result = TRUE;
 			break;
+		}
+
+		case WM_GETMINMAXINFO:
+		{
+			::DefWindowProc(hwnd, message, wParam, lParam);
+
+			NppGUI& nppGUI = nppParam.getNppGUI();
+			MINMAXINFO* mmi = reinterpret_cast<MINMAXINFO*>(lParam);
+			mmi->ptMinTrackSize.x += DPIManagerV2::scale((nppGUI._tabStatus & TAB_PINBUTTON) ? g_TabWidthButton : g_TabWidth, DPIManagerV2::getDpiForWindow(hwnd));
+			mmi->ptMinTrackSize.y += DPIManagerV2::scale((nppGUI._tabStatus & TAB_REDUCE) ? g_TabHeight : g_TabHeightLarge, DPIManagerV2::getDpiForWindow(hwnd));
+			return TRUE;
 		}
 
 		case WM_MOVE:
@@ -1361,10 +1373,10 @@ LRESULT Notepad_plus::process(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
 
 			if (lParam != 0)
 			{
-				for (size_t idx = 0; idx < tli->_tlfsLst.size(); ++idx)
+				for (size_t idx = 0; idx < tli->_openedDocInfoList.size(); ++idx)
 				{
-					if (tli->_tlfsLst[idx]._iView == currentView() &&
-						tli->_tlfsLst[idx]._docIndex == _pDocTab->getCurrentTabIndex())
+					if (tli->_openedDocInfoList[idx]._iView == currentView() &&
+						tli->_openedDocInfoList[idx]._docIndex == _pDocTab->getCurrentTabIndex())
 					{
 						tli->_currentIndex = static_cast<int>(idx);
 						break;
@@ -1376,14 +1388,14 @@ LRESULT Notepad_plus::process(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
 			if (nppParam.getNppGUI()._styleMRU)
 			{
 				tli->_currentIndex = 0;
-				std::sort(tli->_tlfsLst.begin(),tli->_tlfsLst.end(),SortTaskListPred(_mainDocTab,_subDocTab));
+				std::sort(tli->_openedDocInfoList.begin(),tli->_openedDocInfoList.end(),SortTaskListPred(_mainDocTab,_subDocTab));
 			}
 			else
 			{
-				for (size_t idx = 0; idx < tli->_tlfsLst.size(); ++idx)
+				for (size_t idx = 0; idx < tli->_openedDocInfoList.size(); ++idx)
 				{
-					if (tli->_tlfsLst[idx]._iView == currentView() &&
-					    tli->_tlfsLst[idx]._docIndex == _pDocTab->getCurrentTabIndex())
+					if (tli->_openedDocInfoList[idx]._iView == currentView() &&
+					    tli->_openedDocInfoList[idx]._docIndex == _pDocTab->getCurrentTabIndex())
 					{
 						tli->_currentIndex = static_cast<int>(idx);
 						break;
@@ -4064,8 +4076,6 @@ LRESULT Notepad_plus::process(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
 			_subDocTab.setPinBtnImageList();
 			::SendMessage(_pPublicInterface->getHSelf(), NPPM_INTERNAL_REDUCETABBAR, 0, 0);
 
-			changeDocumentListIconSet(false);
-
 			_statusBar.setPartWidth(STATUSBAR_DOC_SIZE, DPIManagerV2::scale(220, dpi));
 			_statusBar.setPartWidth(STATUSBAR_CUR_POS, DPIManagerV2::scale(260, dpi));
 			_statusBar.setPartWidth(STATUSBAR_EOF_FORMAT, DPIManagerV2::scale(110, dpi));
@@ -4537,6 +4547,26 @@ LRESULT Notepad_plus::process(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
 			}
 			_invisibleEditView.execute(SCI_SETDOCPOINTER, 0, oldDoc);
 			_invisibleEditView.setCurrentBuffer(oldBuf);
+			return TRUE;
+		}
+
+		case NPPM_INTERNAL_SAVESETTINGS:
+		{
+			const int mask = SAVESETTINGS_PREFERENCES | SAVESETTINGS_UDL;
+			if (((wParam & mask) == 0) || ((wParam & ~mask) != 0))
+				return FALSE;
+
+			if ((wParam & SAVESETTINGS_PREFERENCES) != 0) // Preferences saving
+			{
+				saveGUIParams();
+				nppParam.saveConfig_xml();
+			}
+
+			if ((wParam & SAVESETTINGS_UDL) != 0) // UDL saving
+			{
+				saveUserDefineLangs();
+			}
+
 			return TRUE;
 		}
 

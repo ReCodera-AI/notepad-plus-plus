@@ -2618,6 +2618,11 @@ bool Notepad_plus::loadSession(Session & session, bool isSnapshotMode, const wch
 
 			buf->setRTL(session._mainViewFiles[i]._isRTL);
 
+			if (!buf->isLargeFile() || !nppGUI._largeFileRestriction._deactivateWordWrap) // a large file keeps word wrap off
+				buf->setWordWrap(session._mainViewFiles[i]._isWordWrap);
+			if (buf == _mainEditView.getCurrentBuffer()) // already shown
+				_mainEditView.wrap(buf->isWordWrap());
+
 			_mainDocTab.setIndividualTabColour(lastOpened, session._mainViewFiles[i]._individualTabColour);
 
 			//Force in the document so we can add the markers
@@ -2757,6 +2762,10 @@ bool Notepad_plus::loadSession(Session & session, bool isSnapshotMode, const wch
 				buf->setDirty(true);
 
 			buf->setRTL(session._subViewFiles[k]._isRTL);
+			if (!buf->isLargeFile() || !nppGUI._largeFileRestriction._deactivateWordWrap) // a large file keeps word wrap off
+				buf->setWordWrap(session._subViewFiles[k]._isWordWrap);
+			if (buf == _subEditView.getCurrentBuffer()) // already shown
+				_subEditView.wrap(buf->isWordWrap());
 
 			_subDocTab.setIndividualTabColour(lastOpened, session._subViewFiles[k]._individualTabColour);
 
@@ -2932,7 +2941,11 @@ const wchar_t * Notepad_plus::fileSaveSession(size_t nbFile, wchar_t ** fileName
 			for (size_t i = 0 ; i < nbFile ; ++i)
 			{
 				if (doesFileExist(fileNames[i]))
-					currentSession._mainViewFiles.push_back(sessionFileInfo(fileNames[i]));
+				{
+					sessionFileInfo sfi(fileNames[i]);
+					sfi._isWordWrap = NppParameters::getInstance().getSVP()._doWrapByDefault; // default word wrap
+					currentSession._mainViewFiles.push_back(sfi);
+				}
 			}
 		}
 		else
